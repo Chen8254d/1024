@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>子账号管理 - 预览</title>
+    <link rel="stylesheet" href="https://unpkg.com/antd@5.11.0/dist/reset.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/antd@5.11.0/dist/antd.min.js"></script>
+    <script src="https://unpkg.com/@ant-design/icons@5.2.6/dist/index.umd.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+        }
+        .account-management {
+            padding: 24px;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .ant-card {
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .ant-table-thead > tr > th {
+            background: #fafafa;
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+        .ant-table-tbody > tr > td {
+            padding: 12px 16px;
+            font-size: 13px;
+        }
+        .ant-switch {
+            background: #faad14;
+        }
+        .ant-switch-checked {
+            background: #faad14;
+        }
+        .ant-alert {
+            border-radius: 6px;
+        }
+        .ant-btn-link {
+            padding: 0;
+            height: auto;
+        }
+        .ant-select-selector {
+            border-radius: 6px;
+        }
+        .ant-input {
+            border-radius: 6px;
+        }
+        .ant-btn {
+            border-radius: 6px;
+        }
+        .more-btn {
+            color: #1890ff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 13px;
+        }
+        .switch-container {
+            display: inline-block;
+            position: relative;
+            width: 44px;
+            height: 22px;
+        }
+        .switch-input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #faad14;
+            transition: .4s;
+            border-radius: 22px;
+        }
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        .switch-input:checked + .switch-slider:before {
+            transform: translateX(22px);
+        }
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 1400px;
+        }
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background: #fafafa;
+            font-weight: 500;
+            color: #666;
+        }
+        .checkbox {
+            width: 16px;
+            height: 16px;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 4px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            margin-right: 8px;
+        }
+        .btn-primary {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+        .btn-link {
+            background: none;
+            border: none;
+            color: #1890ff;
+            padding: 0;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .alert {
+            background: #f6f6f6;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .input-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .select {
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 6px 12px;
+            width: 120px;
+        }
+        .input {
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 6px 12px;
+            width: 300px;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 16px;
+            padding: 16px 0;
+        }
+        .page-btn {
+            background: #333;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+        }
+        .secondary-text {
+            color: #666;
+            font-size: 12px;
+        }
+        .count-btn {
+            color: #1890ff;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="account-management">
+        <div class="ant-card" style="background: white; padding: 24px;">
+            <!-- 页面头部 -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 style="margin: 0; font-size: 20px; font-weight: 500;">子账号管理</h3>
+                <div style="display: flex; gap: 12px;">
+                    <select class="select" style="width: 150px;">
+                        <option>批量分配门店</option>
+                    </select>
+                    <button class="btn btn-primary">设置权限规则</button>
+                </div>
+            </div>
+
+            <!-- 提示信息 -->
+            <div class="alert">
+                <div>
+                    <span>3/6个子账号已开通：美团营销平台的使用权限</span>
+                    <span class="secondary-text" style="margin-left: 16px;">以下各项管理仅对已开通使用权限的子账号生效</span>
+                </div>
+                <button class="btn-link">开通更多账号 →</button>
+            </div>
+
+            <!-- 子账号说明 -->
+            <div style="margin-bottom: 16px;">
+                <span>以下是 <strong>waimai_ad_test_310</strong> 的子账号</span>
+            </div>
+
+            <!-- 搜索筛选区域 -->
+            <div class="input-group">
+                <select class="select">
+                    <option>账号名称</option>
+                </select>
+                <input class="input" placeholder="请输入账号名称" />
+                <button class="btn">批量设置权限</button>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;"></th>
+                            <th style="width: 200px;">子账号信息</th>
+                            <th style="width: 120px;">下级子账号</th>
+                            <th style="width: 150px;">账号余额(元)</th>
+                            <th style="width: 120px;">推广计划</th>
+                            <th style="width: 130px;">创意新建权限</th>
+                            <th style="width: 130px;">资金转移权限</th>
+                            <th style="width: 130px;">账户充值权限</th>
+                            <th style="width: 150px;">推广账号冲突 <span style="color: #999;">?</span></th>
+                            <th style="width: 120px;">可推广门店</th>
+                            <th style="width: 150px;">门店操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="checkbox" class="checkbox"></td>
+                            <td>
+                                <div>waimai_ad_test_310_2</div>
+                                <button class="more-btn">更多 ></button>
+                            </td>
+                            <td>
+                                <span>0</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>1,123,456</td>
+                            <td>
+                                <span>5</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <div>可同时绑定</div>
+                                <div class="secondary-text">允许子账号操作</div>
+                            </td>
+                            <td>
+                                <button class="count-btn">✏️ 23</button>
+                            </td>
+                            <td>
+                                <button class="btn-link">+ 绑定</button>
+                                <button class="btn-link" style="margin-left: 8px;">- 解绑</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="checkbox"></td>
+                            <td>
+                                <div>waimai_ad_test_310_3</div>
+                                <button class="more-btn">更多 ></button>
+                            </td>
+                            <td>
+                                <span>0</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>1,123,456</td>
+                            <td>
+                                <span>24</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <div>不可同时绑定</div>
+                                <div class="secondary-text">禁止子账号操作</div>
+                            </td>
+                            <td>
+                                <button class="count-btn">✏️ 10</button>
+                            </td>
+                            <td>
+                                <button class="btn-link">+ 绑定</button>
+                                <button class="btn-link" style="margin-left: 8px;">- 解绑</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="checkbox"></td>
+                            <td>
+                                <div>waimai_ad_test_310_4</div>
+                                <button class="more-btn">更多 ></button>
+                            </td>
+                            <td>
+                                <span>0</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>1,123,456</td>
+                            <td>
+                                <span>16</span>
+                                <button class="more-btn" style="margin-left: 8px;">></button>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="switch-container">
+                                    <input type="checkbox" class="switch-input" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </td>
+                            <td>
+                                <div>可同时绑定</div>
+                                <div class="secondary-text">允许子账号操作</div>
+                            </td>
+                            <td>
+                                <button class="count-btn">✏️ 68</button>
+                            </td>
+                            <td>
+                                <button class="btn-link">+ 绑定</button>
+                                <button class="btn-link" style="margin-left: 8px;">- 解绑</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页器 -->
+            <div class="pagination">
+                <button class="page-btn">1</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加简单的交互功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 开关切换功能
+            const switches = document.querySelectorAll('.switch-input');
+            switches.forEach(switchEl => {
+                switchEl.addEventListener('change', function() {
+                    console.log('权限开关切换:', this.checked);
+                });
+            });
+
+            // 复选框功能
+            const checkboxes = document.querySelectorAll('.checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    console.log('选择行:', this.checked);
+                });
+            });
+
+            // 搜索输入功能
+            const searchInput = document.querySelector('.input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    console.log('搜索:', this.value);
+                });
+            }
+
+            console.log('子账号管理页面加载完成！');
+        });
+    </script>
+</body>
+</html>
